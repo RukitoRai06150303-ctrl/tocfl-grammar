@@ -16,12 +16,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Validate input files
+        run: |
+          test -f .github/workflows/grammar_audio_builder.py
+          python -m py_compile .github/workflows/grammar_audio_builder.py
+          test -f tocfl-grammar.html || test -f index.html
       - name: Install speech synthesis
         run: |
           sudo apt-get update -q
           sudo apt-get install -y ffmpeg espeak-ng
           python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install 'kokoro==0.9.4' 'misaki[ja,zh]==0.9.4' 'transformers<5' opencc-python-reimplemented soundfile unidic-lite
+          python -m pip install 'kokoro==0.9.4' 'misaki[ja,zh]==0.9.4' 'transformers<5' opencc-python-reimplemented soundfile unidic unidic-lite
+          python -m unidic download
+          python -c "from fugashi import Tagger; print(Tagger().parse('日本語の読み上げ'))"
           python -m spacy download en_core_web_sm
       - name: Generate MP3 banks
         run: python .github/workflows/grammar_audio_builder.py
