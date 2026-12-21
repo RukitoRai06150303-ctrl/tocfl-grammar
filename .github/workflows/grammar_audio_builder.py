@@ -7,7 +7,12 @@ FRAME_BYTES=144
 GAPS=(400,1000,2000,3000)
 DECKS=("1","2","3","4","5","PICK","IDIOM","COLL")
 def read_data():
-        src=Path("tocfl-grammar.html").read_text(encoding="utf-8")
+    # GitHub may contain either the original HTML filename or the Pages filename.
+    source=next((p for p in (Path("tocfl-grammar.html"), Path("index.html")) if p.is_file()),None)
+    if source is None:
+        raise FileNotFoundError("Place tocfl-grammar.html or index.html in the repository root.")
+    print(f"Reading grammar data from {source}",flush=True)
+    src=source.read_text(encoding="utf-8")
     m=re.search(r'<script type="application/json" id="study-data">(.*?)</script>',src,re.S)
     if not m: raise ValueError("No grammar data")
     data=json.loads(m.group(1))
