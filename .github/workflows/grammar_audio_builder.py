@@ -7,7 +7,7 @@ FRAME_BYTES=144
 GAPS=(400,1000,2000,3000)
 DECKS=("1","2","3","4","5","PICK","IDIOM","COLL")
 def read_data():
-    src=Path("index.html").read_text(encoding="utf-8")
+        src=Path("tocfl-grammar.html").read_text(encoding="utf-8")
     m=re.search(r'<script type="application/json" id="study-data">(.*?)</script>',src,re.S)
     if not m: raise ValueError("No grammar data")
     data=json.loads(m.group(1))
